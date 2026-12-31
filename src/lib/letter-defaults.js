@@ -1,3 +1,5 @@
+import songUrl from "../assets/our-song.mp3";
+
 export const DEFAULT_LETTER = {
   recipient_name: "Rodia",
   date_label: "1 January 2027",
@@ -18,5 +20,5 @@ export const DEFAULT_LETTER = {
   photo_url:
     "https://media.base44.com/images/public/6b3547ad4343535da295a2fc/2eac9eed7ffd4d2a2768b0141d49a9b9_generated_image.png",
   song_title: "أغنيتنا",
-  song_url: "",
+  song_url: songUrl,
 };

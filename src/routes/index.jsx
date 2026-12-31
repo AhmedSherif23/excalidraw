@@ -24,6 +24,7 @@ export const Route = createFileRoute("/")({
 
 function Page() {
   const { saved } = Route.useLoaderData();
-  const letter = { ...DEFAULT_LETTER, ...(saved || {}) };
+  // A saved letter from before the song existed has an empty song_url; the built-in song then plays.
+  const letter = { ...DEFAULT_LETTER, ...(saved || {}), song_url: saved?.song_url || DEFAULT_LETTER.song_url };
   return <LetterExperience letter={letter} />;
 }
