@@ -4,6 +4,7 @@ import PaperChapter from "./PaperChapter";
 import VelvetChapter from "./VelvetChapter";
 import ClosingChapter from "./ClosingChapter";
 import ProgressDots from "./ProgressDots";
+import { useSongRef } from "@/lib/song-player";
 
 const LAST = 3;
 const LEAVE_MS = 320;
@@ -12,9 +13,18 @@ export default function LetterExperience({ letter }) {
   const [step, setStep] = useState(0);
   const [leaving, setLeaving] = useState(false);
   const timer = useRef(null);
+  const audioRef = useSongRef();
+
+  useEffect(() => {
+    const el = audioRef?.current;
+    if (!el || !letter.song_url) return;
+    if (el.getAttribute("src") !== letter.song_url) el.src = letter.song_url;
+  }, [letter.song_url, audioRef]);
 
   const goTo = (target) => {
     if (leaving || target === step) return;
+    // التشغيل من داخل نقرة المستخدم نفسها حتى يسمح المتصفح بالتشغيل التلقائي.
+    if (target === LAST) audioRef.current?.play().catch(() => {});
     setLeaving(true);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
@@ -27,6 +37,11 @@ export default function LetterExperience({ letter }) {
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    const el = audioRef.current;
+    if (el && step !== LAST) {
+      el.pause();
+      el.currentTime = 0;
+    }
   }, [step]);
 
   const announce =
@@ -60,7 +75,7 @@ export default function LetterExperience({ letter }) {
             />
           )}
           {step === 3 && (
-            <ClosingChapter letter={letter} onPrev={() => goTo(2)} onNext={() => goTo(0)} />
+            <ClosingChapter letter={letter} audioRef={audioRef} onPrev={() => goTo(2)} />
           )}
         </div>
       </div>
