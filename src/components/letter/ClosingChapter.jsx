@@ -6,7 +6,7 @@ import ChapterNav from "./ChapterNav";
 import VinylRecord from "./VinylRecord";
 import MemoriesTile from "./MemoriesTile";
 
-export default function ClosingChapter({ letter, audioRef, onPrev }) {
+export default function ClosingChapter({ letter, audioRef, onPrev, onNext }) {
   return (
     <section className="velvet-field flex min-h-[100svh] flex-col items-center overflow-hidden px-5 pb-24 pt-16">
       <VelvetBackdrop />
@@ -37,7 +37,7 @@ export default function ClosingChapter({ letter, audioRef, onPrev }) {
           {letter.signature}
         </p>
 
-        <ChapterNav onPrev={onPrev} index={4} />
+        <ChapterNav onPrev={onPrev} onNext={onNext} index={4} />
       </div>
     </section>
   );

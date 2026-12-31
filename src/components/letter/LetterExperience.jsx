@@ -75,7 +75,7 @@ export default function LetterExperience({ letter }) {
             />
           )}
           {step === 3 && (
-            <ClosingChapter letter={letter} audioRef={audioRef} onPrev={() => goTo(2)} />
+            <ClosingChapter letter={letter} audioRef={audioRef} onPrev={() => goTo(2)} onNext={() => goTo(0)} />
           )}
         </div>
       </div>
