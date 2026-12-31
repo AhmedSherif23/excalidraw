@@ -1,43 +1,53 @@
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play, Volume2, VolumeX } from "lucide-react";
 
-export default function VinylRecord({ songUrl, songTitle, onEnded }) {
-  const audioRef = useRef(null);
+// عنصر الصوت يعيش في LetterExperience حتى تبدأ الأغنية من نقرة فتح الخاتمة نفسها.
+export default function VinylRecord({ audioRef, songUrl, songTitle, onEnded }) {
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
   const [remaining, setRemaining] = useState(null);
   const hasSong = Boolean(songUrl);
+  const onEndedRef = useRef(onEnded);
+  onEndedRef.current = onEnded;
 
   useEffect(() => {
-    const el = audioRef.current;
+    const el = audioRef?.current;
     if (!el || !hasSong) return;
     const update = () => {
       if (!Number.isFinite(el.duration)) return;
       setRemaining(Math.max(0, el.duration - el.currentTime));
     };
+    const handlePlay = () => setPlaying(true);
+    const handlePause = () => setPlaying(false);
+    const handleEnded = () => {
+      setPlaying(false);
+      onEndedRef.current?.();
+      update();
+    };
+    setPlaying(!el.paused);
+    setMuted(el.muted);
     el.addEventListener("timeupdate", update);
     el.addEventListener("loadedmetadata", update);
     el.addEventListener("durationchange", update);
-    el.addEventListener("ended", update);
+    el.addEventListener("ended", handleEnded);
+    el.addEventListener("play", handlePlay);
+    el.addEventListener("pause", handlePause);
+    // تبدأ الأغنية تلقائيًا عند الوصول إلى الخاتمة، وإن منعها المتصفح تُشغَّل بالنقر.
+    if (el.paused) el.play().catch(() => setPlaying(false));
     return () => {
       el.removeEventListener("timeupdate", update);
       el.removeEventListener("loadedmetadata", update);
       el.removeEventListener("durationchange", update);
-      el.removeEventListener("ended", update);
+      el.removeEventListener("ended", handleEnded);
+      el.removeEventListener("play", handlePlay);
+      el.removeEventListener("pause", handlePause);
     };
-  }, [hasSong, songUrl]);
+  }, [hasSong, songUrl, audioRef]);
 
   const formatTime = (seconds) => {
     const total = Math.round(seconds);
     return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
   };
-
-  // تبدأ الأغنية تلقائيًا عند الوصول إلى الخاتمة، وإن منعها المتصفح تُشغَّل بالنقر.
-  useEffect(() => {
-    const el = audioRef.current;
-    if (!el || !hasSong) return;
-    el.play().catch(() => setPlaying(false));
-  }, [hasSong, songUrl]);
 
   const toggle = () => {
     const el = audioRef.current;
@@ -90,18 +100,6 @@ export default function VinylRecord({ songUrl, songTitle, onEnded }) {
           <circle cx="92" cy="108" r="2.6" fill="#6d675e" />
         </svg>
       </div>
-
-      <audio
-        ref={audioRef}
-        src={songUrl || undefined}
-        preload="auto"
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-        onEnded={() => {
-          setPlaying(false);
-          onEnded?.();
-        }}
-      />
 
       <div className="flex items-center gap-3">
         <button type="button" onClick={toggle} disabled={!hasSong} aria-label={playing ? "إيقاف مؤقت" : "تشغيل"} className={ctrl}>
