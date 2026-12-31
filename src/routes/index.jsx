@@ -10,7 +10,15 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "رسالة رأس السنة إلى Rodia، تقرأها فصلًا بعد فصل." },
     ],
   }),
-  loader: async () => ({ saved: await getLetter() }),
+  // On the static GitHub Pages build there is no server to answer getLetter;
+  // the saved letter can't be read there, so the built-in one is shown instead.
+  loader: async () => {
+    try {
+      return { saved: await getLetter() };
+    } catch {
+      return { saved: null };
+    }
+  },
   component: Page,
 });
 
