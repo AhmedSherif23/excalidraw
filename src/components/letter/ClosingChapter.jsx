@@ -4,7 +4,8 @@ import PageFrame from "./PageFrame";
 import ChapterHeading from "./ChapterHeading";
 import ChapterNav from "./ChapterNav";
 import VinylRecord from "./VinylRecord";
-import MemoriesTile from "./MemoriesTile";
+import MemoryCard from "@/components/gallery/MemoryCard";
+import { MEMORIES } from "@/lib/memories";
 
 export default function ClosingChapter({ letter, audioRef, onPrev, onNext }) {
   return (
@@ -13,7 +14,7 @@ export default function ClosingChapter({ letter, audioRef, onPrev, onNext }) {
       <PageFrame />
       <LaceEdge position="top" />
       <LaceEdge position="bottom" />
-      <div className="relative z-10 flex w-full max-w-[720px] flex-col items-center gap-9">
+      <div className="relative z-10 flex w-full max-w-[980px] flex-col items-center gap-9">
         <ChapterHeading label={letter.closing_label} />
 
         <p
@@ -23,13 +24,24 @@ export default function ClosingChapter({ letter, audioRef, onPrev, onNext }) {
           {letter.closing_body}
         </p>
 
-        <div
-          className="rise flex w-full flex-col items-center gap-8 sm:flex-row sm:justify-center sm:gap-0"
-          style={{ "--i": "2" }}
-        >
+        <div className="rise flex w-full flex-col items-center" style={{ "--i": "2" }}>
           <VinylRecord audioRef={audioRef} songUrl={letter.song_url} songTitle={letter.song_title} />
-          <div className="flex flex-col items-center gap-4">
-            <MemoriesTile unlocked />
+        </div>
+
+        <div className="flex w-full flex-col items-center gap-8 pt-4">
+          <div className="flex flex-col items-center gap-3">
+            <span className="rise text-[clamp(13px,3.2vw,15px)] tracking-[0.26em] text-[#c5a059]">
+              معرض الذكريات
+            </span>
+            <h3 className="rise embroidered font-latin text-[clamp(22px,5vw,36px)] leading-[1.25] text-[#fffbf2]">
+              Our 2026 Memories ♥️
+            </h3>
+          </div>
+
+          <div className="grid w-full gap-10 sm:grid-cols-2 sm:gap-8 lg:grid-cols-3">
+            {MEMORIES.map((memory, i) => (
+              <MemoryCard key={memory.image} memory={memory} index={i + 4} />
+            ))}
           </div>
         </div>
 
